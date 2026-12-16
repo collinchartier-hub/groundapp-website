@@ -31,6 +31,12 @@ function missingEnv(env) {
   return ['ASC_ISSUER_ID', 'ASC_KEY_ID', 'ASC_PRIVATE_KEY', 'ASC_APP_ID', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter((k) => !env[k]);
 }
 
+// Use the existing scheduled invocation and service-role key. Cleanup remains
+// independent of the App Store sync: neither failure can suppress the other.
+export async function pruneUsage(db) {
+  await db.req('rpc/groundapp_usage_prune', { method: 'POST', body: {} });
+}
+
 async function sync(env, trigger) {
   const missing = missingEnv(env);
   if (missing.length) throw new Error(`Missing configuration: ${missing.join(', ')}`);
@@ -45,14 +51,37 @@ async function sync(env, trigger) {
     log,
   });
   const db = createSupabaseClient({ url: env.SUPABASE_URL, serviceKey: env.SUPABASE_SERVICE_ROLE_KEY, budget });
-  const summary = await runSync({
-    asc,
-    db,
-    appId: env.ASC_APP_ID,
-    includeSnapshot: env.ASC_INCLUDE_SNAPSHOT === '1' || env.ASC_INCLUDE_SNAPSHOT === 'true',
-    budget,
-    log,
+  let summary;
+  let syncFailure;
+  try {
+    summary = await runSync({
+      asc,
+      db,
+      appId: env.ASC_APP_ID,
+      includeSnapshot: env.ASC_INCLUDE_SNAPSHOT === '1' || env.ASC_INCLUDE_SNAPSHOT === 'true',
+      budget,
+      log,
+    });
+  } catch (err) {
+    syncFailure = err;
+  }
+  // Separate one-request budget preserves the existing Apple sync allowance
+  // even when it reaches ASC_MAX_SUBREQUESTS (default 45, Workers Free cap 50).
+  const retentionDb = createSupabaseClient({
+    url: env.SUPABASE_URL, serviceKey: env.SUPABASE_SERVICE_ROLE_KEY, budget: createBudget(1),
   });
+  let pruneFailure;
+  try {
+    await pruneUsage(retentionDb);
+  } catch (err) {
+    pruneFailure = err;
+  }
+  if (syncFailure) {
+    if (pruneFailure) console.error('[asc-sync] usage prune failed:', pruneFailure?.message);
+    throw syncFailure;
+  }
+  if (pruneFailure) throw pruneFailure;
+  summary.subrequests += 1;
   // Log counts only, never analytics values or secrets.
   console.log(`[asc-sync] ${trigger} done`, JSON.stringify({
     ok: summary.ok,

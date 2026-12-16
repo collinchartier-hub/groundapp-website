@@ -121,6 +121,22 @@
       </div>
     </section>
 
+    <section id="usage" aria-labelledby="usage-heading">
+      <h2 id="usage-heading">Consented website activity</h2>
+      <p class="note">First-party activity from visitors who chose Accept. A subset, not Cloudflare traffic or native app usage. Sessions are not people. The tables show the top 10 rows for this range.</p>
+      <div id="usage-status" class="empty" role="status" aria-live="polite">Loading consented website activity…</div>
+      <div id="usage-results" hidden>
+        <p class="updated" id="usage-updated"></p>
+        <div class="kpis" id="usage-kpis"></div>
+        <div class="grid two">
+          <div class="card"><h3>Pages</h3><p class="cap">Page views, active seconds and average active seconds per page view</p><div data-slot="usage-pages"></div></div>
+          <div class="card"><h3>Page journeys</h3><p class="cap">Transitions between canonical site pages</p><div data-slot="usage-journeys"></div></div>
+          <div class="card"><h3>Sources</h3><p class="cap">Coded channel attribution, counted once per session. Not install attribution.</p><div data-slot="usage-sources"></div></div>
+          <div class="card"><h3>Link destinations</h3><p class="cap">Destination category or public page and placement, not full URLs</p><div data-slot="usage-links"></div></div>
+        </div>
+      </div>
+    </section>
+
     <section id="taps">
       <h2>App Store taps</h2>
       <p class="note">Every tap on an App Store button, counted the moment it happens. Instagram visitors are tracked separately from everyone else.</p>
@@ -159,7 +175,7 @@
       </div>
     </section>
 
-    <footer>Private page. Protected by Cloudflare Access. Data: Cloudflare Web Analytics, Supabase, App Store Connect.</footer>
+    <footer>Private page. Protected by Cloudflare Access. Data: Cloudflare Web Analytics, consented first-party website usage, Supabase, App Store Connect. Native app PostHog usage is not shown here.</footer>
   </main>
 </div>
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
@@ -431,12 +447,63 @@
     k.appendChild(tile('App Store rating', store && store.rating ? store.rating.toFixed(1) + ' ★' : '–', store ? fmt(store.ratings) + ' ratings · v' + store.version : ''));
   }
 
+  function usageTable(name, headings, rows) {
+    var node = slot(name);
+    if (!rows.length) { empty(node, 'No consented activity in this range.'); return; }
+    var table = tableView(headings, rows.slice(0, 10), true);
+    table.querySelector('summary').textContent = 'Top ' + Math.min(10, rows.length) + ' rows';
+    clear(node).appendChild(table);
+  }
+  function renderUsage(d) {
+    $('#usage-status').hidden = true;
+    $('#usage-results').hidden = false;
+    $('#usage-updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. Top 10 rows in each table.';
+    var s = d.summary;
+    var k = clear($('#usage-kpis'));
+    k.appendChild(tile('Sessions', fmt(s.sessions), 'Random sessions, not unique people'));
+    k.appendChild(tile('Page views', fmt(s.pageviews), 'Consented visits only'));
+    k.appendChild(tile('Link clicks', fmt(s.link_clicks), 'Normalized destinations'));
+    k.appendChild(tile('Active seconds', fmt(s.active_seconds), 'Visible, focused and recently active'));
+    k.appendChild(tile('Average active seconds', fmt(s.average_active_seconds_per_session), 'Per session'));
+    usageTable('usage-pages', ['Page', 'Page views', 'Active seconds', 'Avg seconds / view'],
+      d.pages.map(function (r) { return [r.path, fmt(r.pageviews), fmt(r.active_seconds), fmt(r.average_active_seconds)]; }));
+    usageTable('usage-journeys', ['From', 'To', 'Transitions'],
+      d.journeys.map(function (r) { return [r.from, r.to, fmt(r.transitions)]; }));
+    usageTable('usage-sources', ['Source', 'Medium', 'Campaign code', 'Sessions', 'App Store clicks'],
+      d.sources.map(function (r) { return [r.source, r.medium, r.campaign || '–', fmt(r.sessions), fmt(r.app_store_clicks)]; }));
+    usageTable('usage-links', ['Page', 'Target', 'Placement', 'Clicks'],
+      d.links.map(function (r) { return [r.path, r.target, r.placement, fmt(r.clicks)]; }));
+  }
+  function loadUsage(signal) {
+    var status = $('#usage-status');
+    $('#usage-results').hidden = true;
+    status.hidden = false;
+    status.textContent = 'Loading consented website activity…';
+    fetch('/api/admin/usage?days=' + state.days, { credentials: 'same-origin', signal: signal })
+      .then(function (r) { return r.json().then(function (body) { return { status: r.status, body: body }; }); })
+      .then(function (res) {
+        if (signal.aborted) return;
+        if (res.status === 200 && res.body.ok && res.body.summary && Array.isArray(res.body.pages) &&
+            Array.isArray(res.body.journeys) && Array.isArray(res.body.sources) && Array.isArray(res.body.links)) {
+          renderUsage(res.body); return;
+        }
+        status.textContent = res.status === 401 ? 'Signed out. Reload this page to sign in again.'
+          : res.status === 403 ? 'This account is not allowed to view consented website activity.'
+          : res.status === 503 ? 'Consented website activity is not configured or is temporarily unavailable. No zero totals are shown.'
+          : 'Could not load consented website activity. Try again in a minute.';
+      })
+      .catch(function (error) {
+        if (error.name !== 'AbortError' && !signal.aborted) status.textContent = 'Could not reach the usage server. Check your connection.';
+      });
+  }
+
   var last = null, ctrl = null;
   function load() {
     var main = $('#main');
     main.classList.add('loading'); main.setAttribute('aria-busy', 'true');
     if (ctrl) ctrl.abort();
     ctrl = new AbortController();
+    loadUsage(ctrl.signal);
     fetch('/api/admin/summary?days=' + state.days, { credentials: 'same-origin', signal: ctrl.signal })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
       .then(function (res) {

@@ -10,6 +10,9 @@ Front matter keys: title, slug, description, date (YYYY-MM-DD, first written),
 updated (YYYY-MM-DD), old (old /posts/ filename without .md, optional).
 
 Usage:  python3 scripts/build_blog.py
+Before publishing a new slug, add its canonical /blog/<slug>/ path to both
+lib/usage-routes.js and site/js/usage-v1.js. The build refuses unlisted posts
+so the public page cannot silently lose opt-in usage measurement.
 Needs:  python-markdown  (pip3 install --user markdown)
 """
 import datetime as dt
@@ -361,6 +364,7 @@ def footer():
 {SIGNUP_JS}
 {BEACON}
 <script src="/js/app-links-v3.js" defer></script>
+<script src="/js/usage-v1.js" defer></script>
 </body>
 </html>
 """
@@ -506,6 +510,15 @@ def main():
     slugs = [p["slug"] for p in posts]
     if len(set(slugs)) != len(slugs):
         sys.exit("duplicate slugs")
+    # Both the public collector and the ingestion endpoint intentionally accept only
+    # published canonical paths. Refuse to generate a new public post until both
+    # allowlists include its path; never widen the backend allowlist at runtime.
+    for source in ("lib/usage-routes.js", "site/js/usage-v1.js"):
+        with open(os.path.join(ROOT, source), encoding="utf-8") as f:
+            paths = f.read()
+        missing = [p["slug"] for p in posts if f"'/blog/{p['slug']}/'" not in paths]
+        if missing:
+            sys.exit(f"{source}: add canonical blog paths before publishing: {', '.join(missing)}")
     for p in posts:
         write(os.path.join(OUT, p["slug"], "index.html"), post_page(p, posts))
     write(os.path.join(OUT, "index.html"), index_page(posts))

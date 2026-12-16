@@ -205,7 +205,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
 
   <h2>1. Introduction</h2>
   <p>GroundApp ("we," "our," or "the App") is a breathwork app for iPhone and Apple Watch, created by Collin Chartier. This Privacy Policy describes how we collect, use, store, and protect your information when you use the App and our website, groundapp.live (the "Website"), including health data from Apple Health and connected devices.</p>
-  <p>By using the App or the Website, you consent to the practices described in this policy. If you do not agree, please discontinue use of the App and the Website.</p>
+  <p>Using the Website or App does not opt you in to optional usage analytics. The Website asks separately, and the App asks separately after setup. You can use either without agreeing to optional analytics.</p>
 
   <h2>2. Information We Collect in the App</h2>
 
@@ -242,13 +242,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
     <li>Heart rate</li>
   </ul>
 
+  <p><strong>WHOOP (where available, if you choose to connect):</strong> Recovery and sleep data, HRV, resting heart rate, respiratory rate, activity or strain metrics, blood oxygen (SpO2) and skin temperature supplied by WHOOP. Data is fetched to your device through your authorized WHOOP connection; sign-in tokens are kept in the iOS Keychain.</p>
+
   <p><strong>Garmin:</strong> GroundApp does not connect to Garmin directly. If your Garmin device syncs to Apple Health, the App can read that data through Apple Health, like any other Apple Health data listed above.</p>
 
   <p><strong>Bluetooth heart-rate straps:</strong> If you pair a strap, the App reads your live heart rate during sessions. These readings are stored on your device only.</p>
 
   <h3>2.3 Automatically Collected Information</h3>
   <ul>
-    <li><strong>Usage data (product analytics):</strong> Screens viewed, app opens and closes, and in-app events such as techniques started, session length, ratings, check-in type, music and voice choices, and paywall and purchase events. These events do not include health readings, your name, your email, or anything you type. They are linked to a random account ID, not your email. The App asks once, after setup ("Help improve GroundApp?"), and shares nothing until you answer. "Don't share" keeps it off. You can change your answer anytime in Settings &gt; Privacy &gt; Share Usage Data.</li>
+    <li><strong>Usage data (product analytics):</strong> If you agree, the App sends named screen views, foreground screen time, app lifecycle events, and actions such as practice starts and completions, music and voice choices, and paywall and purchase events. The updated App excludes health readings, feeling selections, ratings, your name, your email, and anything you type from these events. They use a random identifier, not your email. The App asks separately after first use and sends no optional usage events before you agree. You can change your answer in Profile &gt; Privacy and data &gt; Share Usage Data (Settings &gt; Privacy in earlier versions).</li>
     <li><strong>Device information:</strong> Device model, operating system version and app version, sent along with product analytics events.</li>
     <li><strong>Approximate location:</strong> Your city or country, worked out by our analytics provider from your internet address, only if Share Usage Data is on. We never collect your precise location.</li>
     <li><strong>Notification token:</strong> If you allow notifications, a push notification token for your device, along with your account ID and app version.</li>
@@ -294,9 +296,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
 
   <h3>4.1 On-Device Storage</h3>
   <ul>
-    <li>Health readings, check-ins, session reflections and notes, and heart-rate samples are stored <strong>on your device</strong>.</li>
-    <li>Daily health snapshots built from Apple Health and Oura data are kept on your device for up to 90 days.</li>
-    <li>Oura sign-in tokens are stored in the iOS Keychain.</li>
+    <li>Health readings, check-ins, session reflections and notes, and heart-rate samples are stored on your device. Signed-in check-ins also sync to your private account history as described below; guest history stays local unless you explicitly choose to move it into an account.</li>
+    <li>Daily health snapshots built from connected Apple Health, Oura or WHOOP data are kept on your device for up to 90 days.</li>
+    <li>Oura and WHOOP sign-in tokens are stored in the iOS Keychain.</li>
     <li>GroundApp does not use iCloud or CloudKit to store your data. If you back up your device to iCloud or a computer, that backup may include data the App stores on your device.</li>
   </ul>
 
@@ -304,11 +306,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
   <p>When you are signed in, the App automatically syncs the following to our servers (hosted by Supabase, using PostgreSQL):</p>
   <ul>
     <li>Your profile: name, email, onboarding goals, experience level, and last active date</li>
-    <li>Your session history: technique, duration, cycles, the mood you picked, and the time of the session</li>
+    <li>Your session history: technique, duration, cycles, the mood you picked, the time of the session, and the check-in it followed, if any</li>
+    <li>Saved check-ins: selected feelings and their broader labels, intensity and energy, the nervous system state the App works out from your answers, check-in entry type, date, time and time zone, and saved plan information such as its title, affirmation and reframe. This private history sync is separate from optional product analytics and from asking Aura to generate a plan.</li>
     <li>Breathing sequences you save</li>
     <li>Your notification token, account ID and app version, if you allow notifications</li>
   </ul>
-  <p>Health readings from Apple Health, Oura or a heart-rate strap are <strong>not</strong> uploaded to our servers. If you use Aura, your check-in and any Apple Health labels pass through our server on the way to Anthropic without being stored, and our server keeps your daily Aura token count and your subscription's Apple transaction ID (Section 4.4). Our servers are protected as follows:</p>
+  <p>Raw health readings from Apple Health, Oura, WHOOP or a heart-rate strap are <strong>not</strong> uploaded to our servers. Saved check-in answers and plan text sync as private history, including any context reflected in that text. If you choose Aura, its request and separately permitted coarse Apple Health labels pass through our server to Anthropic; the request processor does not keep a separate copy of the prompt or response. Saved check-in history is distinct from this transient processing. The server also keeps your daily Aura token count and your subscription's Apple transaction ID (Section 4.4). Our servers are protected as follows:</p>
   <ul>
     <li>All data in transit is encrypted using TLS 1.2+</li>
     <li>All data at rest is encrypted using AES-256</li>
@@ -325,7 +328,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
       <tr><td><strong>Apple</strong> (HealthKit, Sign in with Apple, App Store, push notifications)</td><td data-label="Purpose">Read and write health data, sign in, purchases, deliver notifications</td><td data-label="Data shared">Health data is accessed on your device. Purchases are handled by Apple; we never see your payment details. If you use Aura, the App sends Apple's signed record of your subscription to our server so it can confirm Premium.</td></tr>
       <tr><td><strong>Google</strong> (Google Sign-In)</td><td data-label="Purpose">Sign in, if you choose Google</td><td data-label="Data shared">Your Google account name and email, as part of signing in</td></tr>
       <tr><td><strong>Oura</strong> (Oura API)</td><td data-label="Purpose">Retrieve readiness, sleep, stress, resilience and heart rate data</td><td data-label="Data shared">Login token stored in the Keychain; data is fetched directly to your device</td></tr>
-      <tr><td><strong>Supabase</strong></td><td data-label="Purpose">Account sign-in, sync, notification records, and the server that handles Aura requests</td><td data-label="Data shared">Profile, session history, saved sequences, notification token. For Aura: your daily Aura token count and the Apple transaction ID of your Premium subscription. Aura requests pass through without being stored (Section 4.4).</td></tr>
+      <tr><td><strong>WHOOP</strong> (if connected)</td><td data-label="Purpose">Retrieve authorized recovery, sleep, heart-rate, HRV, activity, blood oxygen and skin-temperature metrics</td><td data-label="Data shared">Login tokens stored in the Keychain; readings are fetched directly to your device, not sent to Aura or Anthropic</td></tr>
+      <tr><td><strong>Supabase</strong></td><td data-label="Purpose">Account sign-in, private history sync, notification records, and the server that handles Aura requests</td><td data-label="Data shared">Profile, session history, saved check-in answers and plan text, saved sequences, notification token. For Aura: your daily token count and the Apple transaction ID of your Premium subscription. The request processor does not keep a separate prompt/response log; saved check-in history is described in Section 4.2.</td></tr>
       <tr><td><strong>PostHog</strong> (United States)</td><td data-label="Purpose">Product analytics, only if Share Usage Data is on</td><td data-label="Data shared">App events and screen views linked to a random account ID. No health readings, names, emails or typed text. PostHog also works out your approximate location (city or country) from your internet address.</td></tr>
       <tr><td><strong>Anthropic</strong> (Claude API)</td><td data-label="Purpose">Build your Aura plan after a check-in, only if you tap Use Aura (Section 4.4)</td><td data-label="Data shared">Your check-in answers, the time of day and any Less time or Alternatives request. With Aura's separate Apple Health switch on, up to six word labels such as "short sleep", never numbers. Not your name, email, account ID, Oura or WHOOP data, or any health numbers. Anthropic does not train on this data and deletes it within 30 days, with the exceptions in Section 4.4.</td></tr>
       <tr><td><strong>Mistral</strong> and <strong>ElevenLabs</strong></td><td data-label="Purpose">Generate guided audio and sound effects that are not already in the App</td><td data-label="Data shared">Narration and sound text written by us, plus standard connection data such as your IP address, because the App requests the audio directly. No account or health information.</td></tr>
@@ -336,12 +340,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
   </div>
 
   <div class="highlight-box">
-    <p><strong>Important:</strong> Your health readings stay on your device. Aura (Section 4.4) sends your check-in answers through our server to Anthropic and, only if you turn on its separate Apple Health switch, a few word labels such as "short sleep", never the numbers. Oura data is never sent to Aura or Anthropic.</p>
+    <p><strong>Important:</strong> Raw health readings stay on your device. Aura (Section 4.4) sends your check-in answers through our server to Anthropic and, only if you turn on its separate Apple Health switch, coarse word labels, never the raw readings. Saved check-in history sync is described in Section 4.2. Oura and WHOOP readings are never sent to Aura or Anthropic.</p>
   </div>
 
   <h3>4.4 Aura (AI Check-In)</h3>
-  <p>Aura is the App's AI check-in. It recommends breathwork for how you feel right now. Aura is part of Ground Premium, and nothing is sent until you say yes.</p>
-  <p><strong>Asking first.</strong> The first time you check in, the App shows a "Meet Aura" screen before anything leaves your phone. It explains what is sent, where it goes and how to turn it off. If you tap "Not now", nothing is sent and the App builds your plan on your phone from your answers. Everything you paid for keeps working either way.</p>
+  <p>Aura is the App's optional AI planning service. It recommends breathwork for how you feel right now. It is part of Ground Premium; no request is sent to Anthropic until you choose Use Aura.</p>
+  <p><strong>Asking first.</strong> When you first ask for an Aura plan, the App shows "Meet Aura" before your answers are sent to Anthropic. If you tap "Not now", it builds a plan on your phone instead. This does not turn off the separate signed-in sync of saved check-in history (Section 4.2). Your other paid features keep working either way.</p>
   <p><strong>What is sent when Aura is on:</strong></p>
   <ul>
     <li>Your check-in: the feeling you pick on the feelings wheel and the broader feelings it sits under, how intense it is (1 to 10), your energy (low, medium or high), and the nervous system state the App works out from those answers</li>
@@ -352,14 +356,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
   </ul>
   <p><strong>Never sent:</strong> your name, your email, anything you type, Oura or WHOOP data, or any health numbers such as heart rate, HRV or hours of sleep. Aura's labels come from Apple Health data only. Readings that came from Oura or WHOOP are left out.</p>
   <p><strong>Where it goes.</strong> The App sends the request over an encrypted connection to our server (a Supabase Edge Function). Our server checks that you are signed in, have Premium and have Aura tokens left. It then asks Anthropic's Claude to build your plan and sends the plan back to your phone.</p>
-  <p><strong>What our server keeps.</strong> Our server does not store your check-in answers, your Apple Health labels or your Aura plans. It keeps only:</p>
+  <p><strong>What the request processor keeps.</strong> It does not keep a separate copy of your answers, Apple Health labels or generated plan as an AI request log. Saved check-in answers and plan text can still sync to your private account history (Section 4.2). The request processor keeps:</p>
   <ul>
     <li>Your daily Aura token count: your account ID, the date and how many Aura plans you used that day (up to 3)</li>
     <li>The Apple transaction ID of your Premium subscription, linked to your account, so one subscription unlocks Aura for one account. We never see your payment details.</li>
     <li>Server logs: a request ID, a one-way hash of your account ID, the AI model used, timing, size counts and whether the request worked. Logs never include your answers, your labels or your plan.</li>
   </ul>
   <p><strong>What Anthropic does with it.</strong> Anthropic processes Aura requests for us under its commercial terms. Anthropic does not train its models on them. Anthropic deletes them within 30 days, unless its automated safety systems flag a request as breaking its Usage Policy (Anthropic can then keep it for up to 2 years) or the law requires it to keep it longer. Anthropic does not receive your name, email, account ID or purchase record.</p>
-  <p><strong>Changing your mind.</strong> Turn Aura off at any time in Settings &gt; Privacy &gt; Aura check-ins, and stop the Apple Health labels in Settings &gt; Privacy &gt; Let Aura use Apple Health signals. Turning Aura off stops anything new from being sent. Requests already sent are deleted by Anthropic as described above. If we ever change what Aura sends, the App asks you again first.</p>
+  <p><strong>Changing your mind.</strong> Turn Aura off in Profile &gt; Privacy and data &gt; Aura check-ins, or stop its separate Apple Health labels with Let Aura use Apple Health signals (Settings &gt; Privacy in earlier versions). This stops new Aura requests, not account-history sync. Anthropic deletes previously sent requests as described above. If we change what Aura sends, the App asks you again first.</p>
   <p><strong>Wellness, not medical advice.</strong> Aura's plans are AI-generated wellness guidance. They are not medical advice, diagnosis or treatment.</p>
 
   <h2>5. Apple HealthKit Compliance</h2>
@@ -380,7 +384,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
     <li>We request only the scopes the App needs: daily (readiness, stress and resilience), heart rate, and sleep</li>
     <li>Oura data is used only to provide features in the App, such as your health dashboard. It is never sent to Aura or Anthropic</li>
     <li>Oura data is stored on your device as part of the daily health snapshots described in Section 4.1, kept for up to 90 days</li>
-    <li>You can disconnect Oura at any time in the App's Settings, which deletes the App's Oura login tokens from your device. You can also revoke access at <a href="https://cloud.ouraring.com" target="_blank" rel="noopener">cloud.ouraring.com</a></li>
+    <li>You can disconnect Oura in Profile &gt; Health and devices &gt; Oura Ring (Settings in earlier versions), which deletes that connection's login tokens from your device. You can also revoke access at <a href="https://cloud.ouraring.com" target="_blank" rel="noopener">cloud.ouraring.com</a></li>
     <li>We <strong>do not</strong> sell, license, lease, or market your Oura data, and we do not share it with any third party, including advertisers, data brokers and AI services such as Anthropic.</li>
     <li>In the event of a data security incident involving Oura data, we will notify Oura within 24 hours of discovery</li>
   </ul>
@@ -391,12 +395,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
     <li><strong>Email list signups:</strong> When you join the email list, we collect your email address, your first name if you give it, and which signup form you used (for example, the homepage, the blog or a Breath Atlas page). This is stored in our database, hosted by Supabase.</li>
     <li><strong>Emails:</strong> We send the welcome email and newsletter emails with Resend, an email delivery service. Every email has an unsubscribe link. Unsubscribe any time and we will stop sending you newsletter emails.</li>
     <li><strong>Spam protection:</strong> Our signup form uses automated checks to block spam and abuse, which may include rate limits based on your IP address.</li>
-    <li><strong>Analytics:</strong> We use Cloudflare Web Analytics to count page views. Cloudflare Web Analytics does not use cookies and does not track you across other websites. It measures things like which pages were visited, the referring site, browser and device type, and country.</li>
+    <li><strong>Aggregate website traffic:</strong> We use Cloudflare Web Analytics to count page views without cookies or cross-site tracking. It measures which pages were visited, the referring site, browser and device type, and country. This runs separately from the optional usage choice below.</li>
+    <li><strong>Optional first-party website usage:</strong> Only if you choose Accept in the Website's usage prompt, our own server receives the site's canonical page path, a limited source and medium category, an optional short campaign code, page-to-page transitions, broad link destination and placement, and cumulative elapsed and actively viewed seconds. Active seconds count while the page is visible and focused, stopping after 60 seconds without interaction. We do not send full URLs, query strings, fragments, referring paths, emails, typed text, form contents, health information or screen recordings. A random session identifier is saved in this browser tab's session storage after you accept and sent with events to group visits, but is not a persistent visitor ID; it rotates after 30 minutes of inactivity. We do not connect this data to an app account or to App Store installs. Our private reporting shows aggregate counts from people who opted in, not all Website visitors. The server is hosted on Cloudflare and records these limited events in Supabase; a daily cleanup deletes raw usage events older than 90 days. Browser privacy signals (Global Privacy Control and Do Not Track) switch this optional measurement off, even if you previously accepted.</li>
     <li><strong>App Store button taps:</strong> When you tap an App Store button, we count which button it was and on which page, in our database (hosted by Supabase), so we know what works. We do not store who tapped it.</li>
     <li><strong>Ad measurement (Meta Pixel):</strong> If you visit from outside the EU, the UK and Switzerland, the Website also uses the Meta Pixel from Meta (Facebook and Instagram) to measure our ads and show them to people likely to be interested. It records the pages you visit and your taps on App Store buttons, and it uses cookies. When you tap an App Store button, our server also tells Meta about the tap, with your IP address, browser type and Meta&rsquo;s cookies. Nothing from the App, including health data, is ever sent to Meta. If your browser sends a Global Privacy Control signal, the Website does not load the pixel or tell Meta about taps. You can also block cookies, use an ad blocker, or manage the ads Meta shows you at <a href="https://www.facebook.com/adpreferences">facebook.com/adpreferences</a>.</li>
     <li><strong>Hosting:</strong> The Website is hosted on Cloudflare, which processes standard request data, such as your IP address and browser type, to deliver and secure the site.</li>
-    <li><strong>Browser storage:</strong> The Website saves a few small preferences in your browser's local storage, such as whether you closed the email popup or unlocked a Breath Atlas practice. This stays in your browser and is not sent to us.</li>
+    <li><strong>Browser storage:</strong> The Website saves a few small preferences in your browser's local storage, including your optional usage choice for up to 12 months, whether you closed the email popup or unlocked a Breath Atlas practice. The choice remains in your browser and is not sent to us. After you accept optional usage, a random session identifier is kept in this tab's session storage until you decline or the session expires.</li>
   </ul>
+  <p>The iPhone and Apple Watch app's separate optional product analytics use PostHog as described in Section 2.3. Website usage consent does not turn on app analytics, and app consent does not turn on website usage measurement.</p>
   <p>To have your email removed from our list entirely, email <a href="mailto:privacy@groundapp.live">privacy@groundapp.live</a>.</p>
 
   <h2>8. Your Rights and Controls</h2>
@@ -408,13 +414,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
       <tr><th>Action</th><th>How</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>Turn off product analytics</strong></td><td>Settings &gt; Privacy &gt; Share Usage Data</td></tr>
-      <tr><td><strong>Turn Aura off</strong></td><td>Settings &gt; Privacy &gt; Aura check-ins. Check-ins then use a plan built on your phone</td></tr>
-      <tr><td><strong>Stop Aura using Apple Health labels</strong></td><td>Settings &gt; Privacy &gt; Let Aura use Apple Health signals</td></tr>
+      <tr><td><strong>Turn off product analytics</strong></td><td>Profile &gt; Privacy and data &gt; Share Usage Data (Settings &gt; Privacy in earlier versions)</td></tr>
+      <tr><td><strong>Change website usage choice</strong></td><td>Choose Usage preferences in any public page's footer, then Accept or Decline. Declining immediately stops new optional events and clears the current tab's usage session. This does not undo events already sent or turn off Cloudflare totals, existing App Store tap counts or Meta ad measurement.</td></tr>
+      <tr><td><strong>Turn Aura off</strong></td><td>Profile &gt; Privacy and data &gt; Aura check-ins. Check-ins then use a plan built on your phone</td></tr>
+      <tr><td><strong>Stop Aura using Apple Health labels</strong></td><td>Profile &gt; Privacy and data &gt; Let Aura use Apple Health signals</td></tr>
       <tr><td><strong>Revoke HealthKit access</strong></td><td>iOS Settings &gt; Privacy &amp; Security &gt; Health &gt; GroundApp</td></tr>
-      <tr><td><strong>Disconnect Oura</strong></td><td>App Settings, or <a href="https://cloud.ouraring.com" target="_blank" rel="noopener">cloud.ouraring.com</a> &gt; Connected Apps</td></tr>
-      <tr><td><strong>Export your data</strong></td><td>Settings &gt; Export All Data (a CSV and JSON copy of the data stored on your device). For a copy of the data on our servers, email <a href="mailto:privacy@groundapp.live">privacy@groundapp.live</a></td></tr>
-      <tr><td><strong>Delete your account</strong></td><td>Settings &gt; Delete Account. This deletes your account, profile, session history, saved sequences and notification records from our servers.</td></tr>
+      <tr><td><strong>Disconnect Oura or WHOOP</strong></td><td>Profile &gt; Health and devices &gt; the connected provider (Settings in earlier versions). You can also revoke Oura access at <a href="https://cloud.ouraring.com" target="_blank" rel="noopener">cloud.ouraring.com</a> &gt; Connected Apps, or WHOOP access through your WHOOP account</td></tr>
+      <tr><td><strong>Export your data</strong></td><td>Profile &gt; Privacy and data &gt; Export all data (Settings &gt; Export All Data in earlier versions). This exports the active local history scope. For a copy of server-held data, email <a href="mailto:privacy@groundapp.live">privacy@groundapp.live</a></td></tr>
+      <tr><td><strong>Delete your account</strong></td><td>Profile &gt; Account &gt; Delete account (Settings &gt; Delete Account in earlier versions). This deletes your account, profile, session history, check-ins, saved sequences and notification records from our servers.</td></tr>
       <tr><td><strong>Delete data on your device</strong></td><td>Delete the App from your device</td></tr>
       <tr><td><strong>Stop website emails</strong></td><td>Use the unsubscribe link in any email</td></tr>
       <tr><td><strong>Access, correct or delete anything else</strong></td><td>Email <a href="mailto:privacy@groundapp.live">privacy@groundapp.live</a></td></tr>
@@ -422,7 +429,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
   </table>
   </div>
 
-  <p>Upon account deletion, the data synced to our servers is permanently removed within 30 days. Your Aura token counts and the Apple transaction ID linked to your account are deleted when you delete your account. Data stored only on your device stays there until you delete the App. Analytics events already sent to PostHog and any copy of your email held by our email providers can be deleted on request at <a href="mailto:privacy@groundapp.live">privacy@groundapp.live</a>.</p>
+  <p>Upon account deletion, the data synced to our servers is permanently removed within 30 days. Your Aura token counts and the Apple transaction ID linked to your account are deleted when you delete your account. The updated App also removes that account's local history and credentials after server deletion is confirmed, and offers a retry if local cleanup cannot finish. It does not erase separate guest history or another account's data. Earlier versions may retain device-only data until the App is deleted. Analytics events already sent to PostHog and any copy of your email held by our email providers can be deleted on request at <a href="mailto:privacy@groundapp.live">privacy@groundapp.live</a>.</p>
 
   <h2>9. Data Retention</h2>
   <ul>
@@ -431,8 +438,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
     <li><strong>Aura requests:</strong> Not stored on our servers. Anthropic deletes them within 30 days, with the exceptions in Section 4.4</li>
     <li><strong>Aura token counts and Premium transaction ID:</strong> Kept while your account is active; deleted when you delete your account</li>
     <li><strong>Aura server logs:</strong> Contain no check-in content; kept only as long as needed to run and secure the service</li>
-    <li><strong>Oura tokens:</strong> Deleted from your device when you disconnect Oura in the App</li>
+    <li><strong>Oura and WHOOP tokens:</strong> Deleted from your device when you disconnect that provider in the App</li>
     <li><strong>Product analytics:</strong> Kept only as long as we need it to understand how the App is used, and deleted on request</li>
+    <li><strong>Optional website usage:</strong> A daily cleanup deletes raw first-party usage events older than 90 days. Your browser's usage choice expires after 12 months; the tab's random session identifier is cleared when you decline or the session expires.</li>
     <li><strong>Email list:</strong> Kept while you are subscribed. If you unsubscribe, we keep a record that you unsubscribed so we do not email you again. To delete it entirely, email us.</li>
     <li><strong>Upon access revocation by user or platform:</strong> We stop accessing and processing the affected data</li>
   </ul>
@@ -479,9 +487,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
   <ul>
     <li><strong>Categories of Health Data Collected:</strong> Heart rate, resting heart rate, HRV, respiratory rate, sleep analysis, blood oxygen saturation, VO2 max, body and wrist temperature, activity data, mindful minutes, readiness, stress and resilience scores, the feelings, intensity and energy levels you log in check-ins, the mood you pick during a session, your breathwork goals (such as Sleep or Anxiety), and the word labels Aura can work out from Apple Health data (such as "short sleep").</li>
     <li><strong>Purpose of Collection:</strong> To show your health dashboard and nervous system insights, match you to breathing sessions, build Aura check-in plans if you choose to use Aura, show live heart rate during sessions, and track your progress.</li>
-    <li><strong>Sources of Health Data:</strong> You (check-ins and reflections), Apple HealthKit, Oura Ring (Oura API), Apple Watch, and Bluetooth heart-rate straps.</li>
-    <li><strong>Third Parties:</strong> Only if you agree on the "Meet Aura" screen, we share your check-in answers with Anthropic (Claude API) to build your Aura plan, and, only if you also turn on Aura's separate Apple Health switch, a few word labels worked out from Apple Health data, never numbers (Section 4.4). Our hosting provider, Supabase, handles these requests for us without storing them. We do not share health data with any other third party, and we never share Oura data with Anthropic or any other AI service.</li>
-    <li><strong>Your Rights:</strong> You have the right to access, delete, and withdraw consent for the collection and sharing of your health data. You can withdraw consent for Aura at any time in Settings &gt; Privacy &gt; Aura check-ins, and for its Apple Health labels in Settings &gt; Privacy &gt; Let Aura use Apple Health signals. To exercise your other rights, contact <a href="mailto:privacy@groundapp.live">privacy@groundapp.live</a>.</li>
+    <li><strong>Sources of Health Data:</strong> You (check-ins and reflections), Apple HealthKit, Oura Ring, WHOOP if connected, Apple Watch, and Bluetooth heart-rate straps.</li>
+    <li><strong>Third Parties:</strong> Private saved check-in answers and plan text sync to our hosting provider, Supabase, while signed in (Section 4.2). Separately, only if you agree on "Meet Aura", check-in answers go through our server to Anthropic to build your plan. Its optional Apple Health switch permits coarse labels, never raw readings. We do not send Oura or WHOOP readings to Anthropic, and we never use health data for advertising.</li>
+    <li><strong>Your Rights:</strong> You have the right to access, delete, and withdraw consent for the collection and sharing of your health data. In the updated App, use Profile &gt; Privacy and data &gt; Aura check-ins, or Let Aura use Apple Health signals for its separate health-label switch. Earlier versions use Settings &gt; Privacy. To exercise your other rights, contact <a href="mailto:privacy@groundapp.live">privacy@groundapp.live</a>.</li>
     <li><strong>Consent:</strong> We collect health data only after obtaining your affirmative consent. Aura asks for your consent to share before anything is sent, separately from the App's other permissions, and its Apple Health labels need their own switch. We will not collect, use, or share additional categories or purposes of health data beyond what is disclosed here without obtaining fresh consent.</li>
   </ul>
 
@@ -493,7 +501,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
   <h3>13.1 Legal Basis for Processing (EEA/UK Users)</h3>
   <p>For users in the European Economic Area (EEA) or United Kingdom, we process your data under the following legal bases:</p>
   <ul>
-    <li><strong>Explicit Consent (Article 6(1)(a) and Article 9(2)(a) GDPR):</strong> For health and biometric data and wearable device integrations, which you allow during onboarding and device connection. For Aura, which you allow on the "Meet Aura" screen before anything is sent, with a separate switch for its Apple Health labels; you can withdraw it at any time in Settings &gt; Privacy, which does not affect processing that happened before you withdrew. Also for product analytics, which stay off until you agree when the App asks or turn on Share Usage Data, and for the email list, which you join yourself.</li>
+    <li><strong>Explicit Consent (Article 6(1)(a) and Article 9(2)(a) GDPR):</strong> For health and biometric data and wearable device integrations, which you choose when connecting a device or Apple Health. For Aura, which you allow on the "Meet Aura" screen before anything is sent, with a separate switch for its Apple Health labels. You can withdraw it in the App's Privacy controls; this does not affect processing that happened before you withdrew. Also for optional product analytics, which stay off until you agree, optional Website usage measurement, and the email list, which you join yourself.</li>
     <li><strong>Contract Performance (Article 6(1)(b) GDPR):</strong> For account management, sync, session delivery, and core app functionality.</li>
     <li><strong>Legitimate Interest (Article 6(1)(f) GDPR):</strong> For keeping the App and Website secure, preventing spam and abuse, and counting Website page views without cookies.</li>
   </ul>
@@ -546,5 +554,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
 </footer>
 
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "03e507bb97d74e78bc8de83dc6b261ec"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="/js/usage-v1.js" defer></script>
 </body>
 </html>

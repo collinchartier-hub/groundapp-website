@@ -4,8 +4,11 @@ Daily sync of GroundApp's App Store Connect analytics (Apple ID `6760352779`, bu
 
 - `src/asc.js`: all the logic (JWT, API client, report requests, download, gunzip, TSV parse, aggregation, Supabase writes). Shared by the Worker and the CLI.
 - `src/index.js`: the Worker. Cron runs the sync. `GET /health` says it's alive (no data). `POST /run` runs it on demand and needs the `x-sync-token` header.
+
 - `../../scripts/asc.mjs`: local CLI (`check`, `request`, `reports`, `sync`).
 - `../../scripts/asc.test.mjs`: tests, `node --test scripts/asc.test.mjs`.
+
+The same scheduled invocation prunes explicitly consented website usage rows older than 90 days via the service-role-only `groundapp_usage_prune()` RPC **after** attempting the Apple sync, even if that sync fails. Apply `../../db/2026-10-20_groundapp_usage.sql` to the existing Supabase project **before** deploying this Worker version or the usage Pages Functions. The site must not start collecting before both are live. Pruning uses one additional subrequest and no new cron/binding. If pruning fails, the existing Apple sync still saves its progress and Cron Events signals the retention failure; investigate promptly because daily pruning is the retention mechanism. A daily run can leave rows up to approximately one day past the 90-day cutoff until the next run.
 
 It uses Apple's [Analytics Reports API](https://developer.apple.com/documentation/appstoreconnectapi/downloading-analytics-reports): one ONGOING report request (plus an optional ONE_TIME_SNAPSHOT for history), then for each report: DAILY instances, then segments, then a `.gz` tab-separated file per segment.
 
@@ -58,10 +61,10 @@ curl -X POST -H "x-sync-token: $(cat /tmp/asc-sync-token)" https://groundapp-asc
 | --- | --- | --- |
 | `ASC_APP_ID` | `6760352779` | App Store Connect app id |
 | `SUPABASE_URL` | project url | Supabase project |
-| `ASC_MAX_SUBREQUESTS` | `45` | Workers Free allows 50 subrequests per run. The sync stops before the limit and picks up the rest next run. On Workers Paid set it to `900`. |
+| `ASC_MAX_SUBREQUESTS` | `45` | Apple sync allowance; the usage prune has its own single subrequest, so the default remains under the Workers Free limit of 50. On Workers Paid set this to `900`. |
 | `ASC_INCLUDE_SNAPSHOT` | `0` | `1` makes the Worker also read the ONE_TIME_SNAPSHOT request. Normally the history backfill is done once with the CLI instead. |
 
-A normal day costs about 40 subrequests (1 state read, 1 report list, about 9 instance lists, 1 imports check, about 18 segment calls and downloads, up to 7 dim cleanups, 1 upsert, 1 imports write, 1 state write).
+A normal day costs about 41 subrequests (about 40 for Apple, then one website usage prune). The prune's separate one-request budget preserves the existing Apple sync allowance.
 
 ## How the sync works
 
