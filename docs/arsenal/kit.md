@@ -20,7 +20,7 @@ Copy below is ready to paste. Swap in your own words wherever you like, but keep
 
 We've teamed up with GroundApp, the breathwork app created by Collin Chartier, to give every Arsenal member a free year of GroundApp Premium.
 
-Inside: 40+ breathing techniques, guided sessions in Collin's voice and an Apple Watch app. Use it to calm down before a lift, settle after training, wind down for sleep or stay steady in the cold plunge.
+Inside: 40+ breathing techniques, guided sessions in an AI version of Collin's voice and an Apple Watch app. Use it to calm down before a lift, settle after training, wind down for sleep or stay steady in the cold plunge.
 
 "I spent my twenties as a pro triathlete, and I built GroundApp to make breathwork simple. Your first year of Premium is on me." Collin Chartier, performance breathwork coach
 
@@ -44,7 +44,7 @@ Claim yours at groundapp.live/arsenal and tap your own link on your iPhone. iPho
 
 I spent my twenties as a pro triathlete. Now I coach breathwork, and I built GroundApp to make it simple.
 
-Every @arsenalhealth member gets a free year of GroundApp Premium: 40+ techniques, guided sessions in my voice and an Apple Watch app. Cold plunge, sauna, and now your breath.
+Every @arsenalhealth member gets a free year of GroundApp Premium: 40+ techniques, guided sessions in an AI version of my voice and an Apple Watch app. Cold plunge, sauna, and now your breath.
 
 Claim yours at groundapp.live/arsenal. iPhone only. Then $69.99 a year unless you cancel.
 

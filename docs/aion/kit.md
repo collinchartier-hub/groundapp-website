@@ -20,7 +20,7 @@ Copy below is ready to paste. Swap in your own words wherever you like, but keep
 
 Every AION member now gets a free year of GroundApp Premium.
 
-GroundApp is the breathwork app created by Collin Chartier, a performance breathwork coach. Inside: 40+ breathing techniques, guided sessions in Collin's voice and an Apple Watch app. Use it to settle before a heavy set, bring your breathing down between efforts, stay steady on the run or wind down for sleep.
+GroundApp is the breathwork app created by Collin Chartier, a performance breathwork coach. Inside: 40+ breathing techniques, guided sessions in an AI version of Collin's voice and an Apple Watch app. Use it to settle before a heavy set, bring your breathing down between efforts, stay steady on the run or wind down for sleep.
 
 "I spent my twenties as a pro triathlete, and I built GroundApp to make breathwork simple. Your first year of Premium is on me." Collin Chartier, performance breathwork coach
 
@@ -44,7 +44,7 @@ Claim yours at groundapp.live/aion and tap your own link on your iPhone. iPhone 
 
 I spent my twenties as a pro triathlete. Now I coach breathwork, and I built GroundApp to make it simple.
 
-Every @aiontraining__ member gets a free year of GroundApp Premium: 40+ techniques, guided sessions in my voice and an Apple Watch app. Strength. Engine. Now your breath.
+Every @aiontraining__ member gets a free year of GroundApp Premium: 40+ techniques, guided sessions in an AI version of my voice and an Apple Watch app. Strength. Engine. Now your breath.
 
 Claim yours at groundapp.live/aion. iPhone only. Then $69.99 a year unless you cancel.
 

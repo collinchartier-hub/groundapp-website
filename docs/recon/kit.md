@@ -33,7 +33,7 @@ Each place gets its own link, so claims can be counted by where they came from. 
 
 Recovery is part of the training week, not a one-off fix. Now the RECON Wellness community gets a free year of GroundApp Premium to go with it.
 
-GroundApp is the breathwork app created by Collin Chartier, a performance breathwork coach. Inside: 40+ breathing techniques, practices for nervous system regulation, guided sauna sessions where you press play and follow Collin's voice, and O2 and CO2 tables for breath-hold training (dry land only, never in the sauna or in or near water). There's an Apple Watch app too.
+GroundApp is the breathwork app created by Collin Chartier, a performance breathwork coach. Inside: 40+ breathing techniques, practices for nervous system regulation, guided sauna sessions where you press play and follow along, and O2 and CO2 tables for breath-hold training (dry land only, never in the sauna or in or near water). There's an Apple Watch app too.
 
 "I spent my twenties as a pro triathlete, and I created GroundApp to make breathwork simple. Your first year of Premium is on me." Collin Chartier, performance breathwork coach
 
@@ -47,7 +47,7 @@ iPhone only. One code per person, tied to your email. Free for 12 months, then $
 
 For the RECON community: a free year of GroundApp Premium.
 
-GroundApp is breathwork from Collin Chartier, IRONMAN champion and performance breathwork coach. 40+ techniques, and guided sauna sessions: press play and follow his voice.
+GroundApp is breathwork from Collin Chartier, IRONMAN champion and performance breathwork coach. 40+ techniques, and guided sauna sessions: press play and follow along.
 
 Claim yours at groundapp.live/recon and tap your own link on your iPhone. iPhone only. Free for 12 months, then $69.99 a year unless you cancel.
 
@@ -57,7 +57,7 @@ Claim yours at groundapp.live/recon and tap your own link on your iPhone. iPhone
 
 I spent my twenties as a pro triathlete. Now I coach breathwork, and I created GroundApp to make it simple.
 
-The @reconwellness community gets a free year of GroundApp Premium: 40+ techniques, guided sauna sessions in my voice and an Apple Watch app. Recovery is part of the training week. So is your breath.
+The @reconwellness community gets a free year of GroundApp Premium: 40+ techniques, guided sauna sessions in an AI version of my voice and an Apple Watch app. Recovery is part of the training week. So is your breath.
 
 Claim yours at groundapp.live/recon. iPhone only. Then $69.99 a year unless you cancel.
 

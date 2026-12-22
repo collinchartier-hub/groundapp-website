@@ -20,7 +20,7 @@ Copy below is ready to paste. Swap in your own words wherever you like, but keep
 
 Everyone has a mountain. Now every Traverse member gets a free year of GroundApp Premium for the climb.
 
-GroundApp is the breathwork app created by Collin Chartier, a performance breathwork coach. Inside: 40+ breathing techniques, guided sessions in Collin's voice and an Apple Watch app. Use it to settle before a hard set, bring your breathing down between efforts, stay steady in the cold plunge or wind down for sleep.
+GroundApp is the breathwork app created by Collin Chartier, a performance breathwork coach. Inside: 40+ breathing techniques, guided sessions in an AI version of Collin's voice and an Apple Watch app. Use it to settle before a hard set, bring your breathing down between efforts, stay steady in the cold plunge or wind down for sleep.
 
 "I spent my twenties as a pro triathlete, and I created GroundApp to make breathwork simple. Your first year of Premium is on me." Collin Chartier, performance breathwork coach
 
@@ -44,7 +44,7 @@ Claim yours at groundapp.live/traverse and tap your own link on your iPhone. iPh
 
 I spent my twenties as a pro triathlete. Now I coach breathwork, and I created GroundApp to make it simple.
 
-Every @traversefitness member gets a free year of GroundApp Premium: 40+ techniques, guided sessions in my voice and an Apple Watch app. Recovery is part of the work. So is your breath.
+Every @traversefitness member gets a free year of GroundApp Premium: 40+ techniques, guided sessions in an AI version of my voice and an Apple Watch app. Recovery is part of the work. So is your breath.
 
 Claim yours at groundapp.live/traverse. iPhone only. Then $69.99 a year unless you cancel.
 
