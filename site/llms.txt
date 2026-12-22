@@ -10,20 +10,20 @@
 ## Pricing
 
 - Free to download, with a free tier and optional Premium. No fixed catalog or free-technique count is promised.
-- Published US Premium pricing is $39.99 a year or $6.99 a month. The store confirms local price, inclusions and any eligible trial before purchase. Apple subscriptions renew unless cancelled through Apple.
+- Published US Premium pricing is $69.99 a year or $6.99 a month. The store confirms local price, inclusions and any eligible trial before purchase. Apple subscriptions renew unless cancelled through Apple.
 
 ## Features
 
 - Breathing techniques with practice guides; current free inclusions are shown in the app
 - Check in with Bodie: name how you feel and see a suggested session, not a diagnosis or a measured nervous-system state
 - Advanced O2 and CO2 tables for breath-hold training. Dry land only. Never in or near water.
-- Guided sessions in Collin's voice, with ambient sound and haptic cues (Premium)
+- Guided sessions with ambient sound and haptic cues (Premium)
 - Guided meditations
 - Guided sessions use an AI model of Collin's voice, trained on his recordings; haptic-only mode is available
 - Live heart rate and HRV from a Bluetooth heart rate monitor or a Whoop or Garmin broadcasting heart rate
 - Apple Health, plus Whoop, Garmin, Oura and COROS through Apple Health
 - Apple Watch app
-- Streaks and session history. Sample progress screens are not user outcomes.
+- Session history. Sample progress screens are not user outcomes.
 - Current free inclusions and Premium features are shown in the app before purchase.
 
 ## Creator
