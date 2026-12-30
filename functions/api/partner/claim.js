@@ -6,6 +6,7 @@ import { validateClaim, newToken, RESEND_WINDOW_MS } from '../../../lib/partner.
 import { sendForClaim, alertAdmin, maybeAlertLowStock } from '../../../lib/partner-delivery.js';
 import { upsertSubscriber, stampEmailed } from '../../../lib/list.js';
 import { cancelEmail } from '../../../lib/partner-email.js';
+import { partnerConfig } from '../../../lib/partners.js';
 
 const ALLOWED_ORIGIN = /^https:\/\/((www\.)?groundapp\.live|([a-z0-9-]+\.)?groundapp\.pages\.dev)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
@@ -44,12 +45,13 @@ export async function onRequestPost({ request, env }) {
 
     const claim = r.claim;
     const isNew = r.outcome !== 'existing';
-    const status = claim.status === 'android_waitlist' ? 'android' : claim.status === 'waitlist' ? 'waitlist' : isNew ? 'assigned' : 'existing';
+    const androidGrant = claim.status === 'android_waitlist' && partnerConfig(c.partner)?.androidGrant;
+    const status = androidGrant ? 'android_ready' : claim.status === 'android_waitlist' ? 'android' : claim.status === 'waitlist' ? 'waitlist' : isNew ? 'assigned' : 'existing';
     if (c.newsletter) await joinList(env, c);
     if (r.outcome === 'assigned') await maybeAlertLowStock(env, c.partner, r.codes_left);
 
     const emailedRecently = claim.emailed_at && Date.now() - Date.parse(claim.emailed_at) < RESEND_WINDOW_MS;
-    if (!emailedRecently) {
+    if (androidGrant || !emailedRecently) {
       const sent = await sendForClaim(env, c.partner, r, { withNudge: claim.status === 'assigned' && !claim.emailed_at });
       const patch = sent.ok
         ? { emailed_at: new Date().toISOString(), email_error: null }

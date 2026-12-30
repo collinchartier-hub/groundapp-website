@@ -5,7 +5,7 @@
 // POST { action: 'release_waitlist', slug }   give up to 10 waiting iPhone claims a code and email them
 import { json, supabase } from '../../../lib/util.js';
 import { requireAdmin } from '../../../lib/access.js';
-import { sendForClaim, maybeAlertLowStock } from '../../../lib/partner-delivery.js';
+import { sendForClaim, maybeAlertLowStock, alertAdmin } from '../../../lib/partner-delivery.js';
 
 const SLUG_RE = /^[a-z0-9-]{2,40}$/;
 const UUID_RE = /^[0-9a-f-]{2,36}$/i;
@@ -86,5 +86,6 @@ async function deliver(env, slug, r, withNudge, fresh = false) {
     : { email_error: sent.error };
   const stamped = await supabase(env, `partner_claims?id=eq.${r.claim.id}`, { method: 'PATCH', prefer: 'return=minimal', body: patch });
   if (!stamped.ok) console.error('partner admin bookkeeping failed', r.claim.id, stamped.status);
+  if (!sent.ok) await alertAdmin(env, slug, 'email_failed', `${r.claim.email}: ${sent.error}`);
   return sent.ok;
 }

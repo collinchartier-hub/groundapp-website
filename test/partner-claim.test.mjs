@@ -7,6 +7,7 @@ const SB = 'https://sb.example.co';
 const env = {
   SUPABASE_URL: SB, SUPABASE_SERVICE_ROLE_KEY: 'sb_service', UNSUBSCRIBE_SECRET: 'test-secret', RESEND_API_KEY: 're_test',
   TURNSTILE_SECRET: 'ts_secret', MAILING_ADDRESS: '123 Test St, Denver, CO 80202', ADMIN_EMAILS: 'collin@example.com',
+  PARTNER_GRANT_URL: 'https://grant.example.co/partner-grant', PARTNER_GRANT_SECRET: 'grant-secret',
 };
 const CODE = 'ABC123XYZ';
 const TOKEN = 'abcdefghijklmnopqrstuv';
@@ -20,7 +21,7 @@ let realConsoleError;
 
 beforeEach(() => {
   calls = [];
-  state = { rpc: rpcResult(), turnstile: true, resendStatus: 200, alertRow: false, nudgeAttached: true, subscriber: null, unsubscribed: false };
+  state = { rpc: rpcResult(), turnstile: true, resendStatus: 200, grantStatus: 200, alertRow: false, nudgeAttached: true, subscriber: null, unsubscribed: false };
   realFetch = globalThis.fetch;
   realConsoleError = console.error;
   console.error = () => {};
@@ -29,7 +30,8 @@ beforeEach(() => {
     const method = init.method || 'GET';
     let body = null;
     try { body = init.body ? JSON.parse(init.body) : null; } catch { body = String(init.body); }
-    calls.push({ url: u, method, body });
+    calls.push({ url: u, method, body, headers: init.headers });
+    if (u === env.PARTNER_GRANT_URL) return new Response(JSON.stringify(state.grantStatus === 200 ? { ok: true, expiresAt: '2027-12-30T00:00:00Z' } : { ok: false }), { status: state.grantStatus });
     if (u.includes('challenges.cloudflare.com')) return new Response(JSON.stringify({ success: state.turnstile }), { status: 200 });
     if (u.endsWith('/rpc/partner_claim')) return new Response(JSON.stringify(state.rpc), { status: 200 });
     if (u === 'https://api.resend.com/emails') {
@@ -168,12 +170,73 @@ test('a reminder is cancelled when the member tapped before it was attached', as
   assert.ok(calls.some((c) => c.url === 'https://api.resend.com/emails/email_2/cancel' && c.method === 'POST'));
 });
 
-test('android: on the list, one email without a code', async () => {
+test('AION android: on the list, one email without a code', async () => {
   state.rpc = rpcResult({ outcome: 'android_waitlist', claim: claimRow({ status: 'android_waitlist' }), code: null, redeem_url: null });
-  assert.deepEqual(await (await post({ device: 'android' })).json(), { ok: true, status: 'android' });
+  assert.deepEqual(await (await post({ partner: 'aion', device: 'android' })).json(), { ok: true, status: 'android' });
   assert.equal(rpcs()[0].body.p_device, 'android');
   assert.equal(sends().length, 1);
   assert.match(sends()[0].body.subject, /Android/);
+});
+
+test('Arsenal Android grants the year before emailing the member without a code', async () => {
+  state.rpc = rpcResult({ outcome: 'android_waitlist', claim: claimRow({ status: 'android_waitlist' }), code: null, redeem_url: null });
+  const response = await post({ device: 'android' });
+  assert.deepEqual(await response.json(), { ok: true, status: 'android_ready' });
+  const grant = calls.find((c) => c.url === env.PARTNER_GRANT_URL);
+  assert.deepEqual(grant.body, { partner: 'arsenal', email: 'sam@example.com', claimId: 'c1' });
+  assert.equal(grant.headers['x-partner-grant-secret'], 'grant-secret');
+  const mail = sends()[0].body;
+  assert.equal(mail.subject, 'Your free year of GroundApp, from Arsenal and Collin');
+  assert.match(mail.text, /Create your account with this email: sam@example.com/);
+  assert.match(mail.text, /Premium is already on/);
+  assert.match(mail.html, /Get GroundApp for Android/);
+  assert.doesNotMatch(mail.html + mail.text, /ABC123XYZ|code filled in/);
+  assert.ok(calls.indexOf(grant) < calls.indexOf(sends()[0]));
+});
+
+test('Arsenal Android grant refusal alerts Collin and never sends the member email', async () => {
+  state.rpc = rpcResult({ outcome: 'android_waitlist', claim: claimRow({ status: 'android_waitlist' }), code: null });
+  state.grantStatus = 500;
+  const response = await post({ device: 'android' });
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { ok: false, error: 'email' });
+  assert.equal(sends().filter((c) => c.body.to[0] === 'sam@example.com').length, 0);
+  assert.equal(sends().filter((c) => c.body.to[0] === 'collin@example.com').length, 1);
+  assert.equal(patches()[0].body.emailed_at, undefined);
+});
+
+test('missing grant configuration fails closed and alerts without emailing the member', async () => {
+  state.rpc = rpcResult({ outcome: 'android_waitlist', claim: claimRow({ status: 'android_waitlist' }), code: null });
+  const request = new Request('https://groundapp.live/api/partner/claim', {
+    method: 'POST', headers: { origin: 'https://groundapp.live' }, body: JSON.stringify({ ...good, device: 'android' }),
+  });
+  const response = await onRequestPost({ request, env: { ...env, PARTNER_GRANT_SECRET: undefined } });
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { ok: false, error: 'email' });
+  assert.equal(calls.filter((c) => c.url === env.PARTNER_GRANT_URL).length, 0);
+  assert.deepEqual(sends().map((c) => c.body.to[0]), ['collin@example.com']);
+});
+
+test('an existing Arsenal Android waitlist claim receives its year even if recently emailed', async () => {
+  state.rpc = rpcResult({ outcome: 'existing', claim: claimRow({ status: 'android_waitlist', emailed_at: new Date().toISOString() }), code: null });
+  assert.deepEqual(await (await post({ device: 'android' })).json(), { ok: true, status: 'android_ready' });
+  assert.equal(calls.filter((c) => c.url === env.PARTNER_GRANT_URL).length, 1);
+  assert.equal(sends().filter((c) => c.body.to[0] === 'sam@example.com').length, 1);
+});
+
+test('other partners retain Android waitlist delivery without requesting a grant', async () => {
+  for (const partner of ['aion', 'traverse', 'recon']) {
+    calls.length = 0;
+    state.rpc = rpcResult({ outcome: 'android_waitlist', claim: claimRow({ status: 'android_waitlist' }), code: null });
+    assert.deepEqual(await (await post({ partner, device: 'android' })).json(), { ok: true, status: 'android' });
+    assert.equal(calls.filter((c) => c.url === env.PARTNER_GRANT_URL).length, 0);
+    assert.match(sends()[0].body.subject, /on the list/);
+  }
+});
+
+test('Arsenal iPhone claims do not request a grant', async () => {
+  assert.deepEqual(await (await post()).json(), { ok: true, status: 'assigned' });
+  assert.equal(calls.filter((c) => c.url === env.PARTNER_GRANT_URL).length, 0);
 });
 
 test('bank empty: waitlist email, status waitlist', async () => {
